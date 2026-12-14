@@ -1,4 +1,6 @@
-Exercise 1 Linera regression (01_lr.py)
+Exercise 1 Linear regression (01_lr.py)
+
+import numpy as np
 
 
 def mse_gradient(X, y, beta):
@@ -10,8 +12,34 @@ def mse_gradient(X, y, beta):
     y_pred = X @ beta
     return (2 / N) * (X.T @ (y_pred - y))
 
+
+def mse(X, y, beta):
+    """Mean Squared Error: (1 / N) * ||X @ beta - y||^2"""
+    residual = X @ beta - y
+    return float(residual @ residual) / len(y)
+
+
+# Synthetic data: y = 3 + 2*x1 - 1.5*x2 + noise
+rng = np.random.default_rng(0)
+N = 200
+features = rng.normal(size=(N, 2))
+X = np.column_stack([np.ones(N), features])        # first column = intercept
+true_beta = np.array([3.0, 2.0, -1.5])
+y = X @ true_beta + rng.normal(scale=0.1, size=N)
+
+# Hyperparameters and initial weights
+lr = 0.1
+n_iter = 500
+beta = np.zeros(X.shape[1])
+
 # Gradient descent loop
 for _ in range(n_iter):
     grad = mse_gradient(X, y, beta)
     beta = beta - lr * grad
 
+# Results
+beta_closed = np.linalg.lstsq(X, y, rcond=None)[0]   # exact least-squares solution
+print("true beta          :", true_beta)
+print("gradient descent   :", np.round(beta, 4))
+print("closed form (lstsq):", np.round(beta_closed, 4))
+print("final MSE          :", round(mse(X, y, beta), 6))
