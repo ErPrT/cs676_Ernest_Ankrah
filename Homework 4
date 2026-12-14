@@ -1,4 +1,7 @@
-Exercise 4 Decison Tree Split search (04_tree.py)
+Exercise 4 Decision Tree Split search (04_tree.py)
+
+import numpy as np
+
 
 def find_best_split(X, y):
     """
@@ -29,3 +32,18 @@ def find_best_split(X, y):
                 best_thresh = thresh
                 
     return best_feat, best_thresh
+
+
+# Synthetic data: the target jumps when feature 1 passes 0.5, feature 0 is noise
+rng = np.random.default_rng(0)
+X = rng.random(size=(300, 3))
+y = np.where(X[:, 1] > 0.5, 5.0, 1.0) + rng.normal(scale=0.2, size=300)
+
+feat, thresh = find_best_split(X, y)
+
+# Results
+left, right = X[:, feat] <= thresh, X[:, feat] > thresh
+print("best feature  :", feat, "(expected 1)")
+print("best threshold: %.4f (expected about 0.5)" % thresh)
+print("left mean / n : %.3f / %d" % (y[left].mean(), left.sum()))
+print("right mean / n: %.3f / %d" % (y[right].mean(), right.sum()))
